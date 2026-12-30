@@ -1,0 +1,1 @@
+window.PamApp = {ready: true};
