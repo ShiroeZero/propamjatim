@@ -26,7 +26,9 @@ async function zipAll(button){
 const restore=stopLoading(button);
 try{
 if(!window.JSZip||!window.docx)throw Error("Pustaka Word / ZIP belum termuat. Periksa internet.");
-if(!confirm("Unduh delapan jenis dokumen sekaligus? Perwabku mungkin berisi banyak halaman."))return;
+const warnings=[...new Set(D.TYPES.flatMap(t=>D.runDocValidation(get(),t.id)))];
+const prompt="Unduh delapan jenis dokumen sekaligus? Perwabku mungkin berisi banyak halaman."+(warnings.length?"\n\nData yang perlu dilengkapi:\n• "+warnings.join("\n• ")+"\n\nTetap lanjut sebagai draf?":"");
+if(!confirm(prompt))return;
 const zip=new window.JSZip(),errors=[];
 for(const t of D.TYPES){try{zip.file(D.safeFile(t.title)+".docx",await D.makeDocx(t.id,get()));}catch(e){errors.push(t.id+": "+e.message);}}
 zip.file("BACA_DULU.txt","PAMWAS STUDIO\nProyek: "+get().title+"\nTotal: "+D.rup(D.total(get()))+"\n\nDOKUMEN HARUS DIPERIKSA SEBELUM DIGUNAKAN.\nPastikan nomor, pejabat dan dasar hukum disahkan.\n"+(errors.length?"Gagal: "+errors.join("; "):""));
