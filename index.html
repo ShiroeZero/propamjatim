@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#132944">
+  <meta name="description" content="PAMWAS Studio — generator berkas administrasi pengawasan dan pengamanan, dari satu data kegiatan.">
+  <title>PAMWAS Studio | Bidpropam Jatim</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="https://unpkg.com/docx@9.5.1/dist/index.iife.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/pizzip@3.1.8/dist/pizzip.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/docxtemplater@3.67.0/build/docxtemplater.min.js"></script>
+  <script defer src="documents.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-emblem"><svg viewBox="0 0 42 42" width="30" height="30" fill="none" aria-hidden="true"><path d="M21 2 37 8v11c0 10-6 17-16 21C11 36 5 29 5 19V8L21 2Z" stroke="currentColor" stroke-width="1.7"/><path d="M21 9v21M12 19h18M14 13l7-5 7 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>
+        <div><strong>PAMWAS<span> STUDIO</span></strong><small>BIDPROPAM JATIM</small></div>
+      </div>
+      <div class="side-section">WORKSPACE</div>
+      <nav id="nav" aria-label="Menu utama"></nav>
+      <div class="side-bottom"><div class="local-alert"><span class="status-dot"></span><div><b>Data tersimpan lokal</b><small>Tidak diunggah ke server</small></div></div><p>Administrasi PAMWAS<br><span>Versi 1.0 • Template berbasis data</span></p></div>
+    </aside>
+    <main class="main">
+      <header class="topbar"><div class="topbar-left"><button id="mobile-menu" class="icon-btn mobile-only" aria-label="Buka menu">☰</button><div class="breadcrumb" id="breadcrumb">Dashboard</div></div><div class="topbar-actions"><span class="save-indicator" id="save-indicator">● Tersimpan</span><button class="btn btn-outline btn-sm" data-action="export-json">⇩ Cadangkan Data</button><button class="btn btn-primary btn-sm" data-action="new-project">＋ Kegiatan Baru</button></div></header>
+      <div class="content" id="screen"><div class="loading-shell">Memuat workspace…</div></div>
+    </main>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <div id="modal-root"></div>
+  <input type="file" hidden accept=".json,application/json" id="import-json-file">
+  <input type="file" hidden accept=".docx" id="template-file">
+  <script>window.addEventListener('error',function(e){console.error(e.error||e.message)});</script>
+</body>
+</html>
