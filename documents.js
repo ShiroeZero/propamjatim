@@ -36,9 +36,12 @@ function words(x){x=Math.floor(x);if(x<12)return names[x];if(x<20)return words(x
 return (Number(n)===0?"nol":words(n).replace(/\s+/g," ").trim())+" rupiah";
 }
 function eachDay(p){
-const o=[];let cumulative=0;
-for(const a of external(p)){for(const date of activityDates(a)){cumulative+=daily(p);o.push({date,activity:a,nominal:daily(p),cumulative});}}
-return o.sort((x,y)=>x.date.localeCompare(y.date));
+const rows=[];
+for(const a of external(p)){for(const date of activityDates(a)){rows.push({date,activity:a,nominal:daily(p),cumulative:0});}}
+rows.sort((x,y)=>x.date.localeCompare(y.date));
+let running=0;
+for(const row of rows){running+=row.nominal;row.cumulative=running;}
+return rows;
 }
 function runDocValidation(p,type){
 const errors=[];
@@ -46,6 +49,7 @@ if(!p.title)errors.push("Nama kegiatan belum diisi");
 if(!p.sprin)errors.push("Nomor Sprin internal belum diisi");
 if(["nd","rekap","spd","nominatif","perwabku"].includes(type)&&!external(p).length)errors.push("Belum ada kegiatan luar mako");
 if(["nd","rekap","spd","nominatif","perwabku"].includes(type)&&!p.staff.length)errors.push("Personel belum diisi");
+if(["nd","rekap","absen","spd","nominatif","perwabku"].includes(type)&&p.staff.some(s=>!s.name||!s.rank||!s.nrp))errors.push("Ada nama, pangkat atau NRP personel yang belum lengkap");
 if(type==="spd"&&external(p).some(a=>!a.spdNumber))errors.push("Ada nomor SPD yang belum diisi");
 if(type==="lapgas"&&!(p.chapter3||p.chapter5))errors.push("Narasi BAB III/BAB V belum lengkap");
 return errors;
@@ -53,10 +57,7 @@ return errors;
 function dl(blob,filename){const a=document.createElement("a");const url=URL.createObjectURL(blob);a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);}
 const safeFile=s=>String(s||"PAMWAS").normalize("NFKD").replace(/[^a-zA-Z0-9_-]+/g,"_").replace(/^_+|_+$/g,"").slice(0,60);
 function tableRows(p){
- const rows=[];
- let acc=0,k=0;
- for(const a of external(p)){for(const date of activityDates(a)){k++;acc+=daily(p);rows.push([String(k),fmtDate(date),a.title,a.place,String(p.staff.length),rup(p.rate),rup(daily(p)),rup(acc)]);}}
- return rows;
+ return eachDay(p).map((row,i)=>[String(i+1),fmtDate(row.date),row.activity.title,row.activity.place,String(p.staff.length),rup(p.rate),rup(row.nominal),rup(row.cumulative)]);
 }
 async function customTemplate(type,p){
 const buf=await window.PamTemplates.get(type);
